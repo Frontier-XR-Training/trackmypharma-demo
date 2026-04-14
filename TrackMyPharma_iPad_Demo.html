@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TrackMyPharma — Pharmacy Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --teal: #0B7B6B;
+  --teal-mid: #1D9E82;
+  --teal-light: #E6F4F1;
+  --teal-dark: #075448;
+  --blue: #1A56DB;
+  --blue-light: #EBF2FF;
+  --amber: #D97706;
+  --amber-light: #FEF3C7;
+  --green: #059669;
+  --green-light: #D1FAE5;
+  --red: #DC2626;
+  --red-light: #FEE2E2;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+  --gray-600: #4B5563;
+  --gray-700: #374151;
+  --gray-800: #1F2937;
+  --gray-900: #111827;
+  --sidebar-w: 280px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+}
+
+html, body {
+  height: 100%; width: 100%;
+  font-family: var(--font);
+  background: #0B1120;
+  overflow: hidden;
+}
+
+/* IPAD FRAME */
+.ipad-wrap {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+
+.ipad {
+  width: 100%; max-width: 1024px;
+  height: 100%; max-height: 768px;
+  background: var(--gray-100);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+@media (min-height: 800px) and (min-width: 1060px) {
+  .ipad {
+    border-radius: 22px;
+    box-shadow: 0 0 0 12px #1a1a2e, 0 40px 100px rgba(0,0,0,0.7);
+  }
+}
+
+/* STATUS BAR */
+.status-bar {
+  background: var(--teal-dark);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 24px;
+  font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 500;
+  flex-shrink: 0;
+}
+.status-icons { display: flex; gap: 8px; align-items: center; }
+
+/* MAIN LAYOUT */
+.app-body {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--teal-dark);
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+}
+.logo-text { font-size: 18px; font-weight: 600; color: white; letter-spacing: -0.3px; }
+.logo-text span { color: #5DCAA5; }
+.logo-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+.sidebar-pharmacy {
+  padding: 14px 22px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.pharmacy-avatar {
+  width: 36px; height: 36px; background: rgba(93,202,165,0.2);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.pharmacy-name { font-size: 13px; font-weight: 600; color: white; }
+.pharmacy-location { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.sidebar-nav::-webkit-scrollbar { display: none; }
+
+.nav-section-label {
+  font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.3);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 12px 10px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 12px; border-radius: 10px;
+  cursor: pointer; margin-bottom: 2px;
+  transition: background 0.15s;
+  font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6);
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); }
+.nav-item.active { background: rgba(93,202,165,0.15); color: #5DCAA5; }
+.nav-item-icon { font-size: 17px; width: 22px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--teal-mid); color: white;
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px;
+}
+
+.sidebar-footer {
+  padding: 14px 22px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+}
+.staff-row { display: flex; align-items: center; gap: 10px; }
+.staff-avatar {
+  width: 32px; height: 32px; background: rgba(255,255,255,0.1);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: white;
+}
+.staff-name { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 500; }
+.staff-role { font-size: 10px; color: rgba(255,255,255,0.35); }
+
+/* MAIN CONTENT */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* CONTENT PANE — switches between views */
+.content-pane { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.content-pane.active { display: flex; }
+
+/* TOP BAR */
+.top-bar {
+  background: white; border-bottom: 1px solid var(--gray-100);
+  padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.top-bar-title { font-size: 17px; font-weight: 600; color: var(--gray-800); }
+.top-bar-sub { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+.top-bar-actions { display: flex; gap: 10px; align-items: center; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 18px; border: none; border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); opacity: 0.85; }
+.btn-teal { background: var(--teal); color: white; }
+.btn-outline { background: white; color: var(--teal); border: 1.5px solid var(--teal); }
+.btn-ghost { background: var(--gray-100); color: var(--gray-600); }
+.btn-blue { background: var(--blue); color: white; }
+.btn-sm { padding: 7px 14px; font-size: 12px; }
+
+/* SCROLL AREA */
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px 24px; }
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+
+/* METRICS ROW */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.metric-card {
+  background: white; border-radius: var(--radius); padding: 16px 18px;
+  box-shadow: var(--shadow); border: 1px solid var(--gray-100);
+}
+.metric-label { font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.metric-value { font-size: 28px; font-weight: 600; color: var(--gray-800); line-height: 1; margin-bottom: 4px; }
+.metric-delta { font-size: 12px; color: var(--green); }
+.metric-delta.down { color: var(--red); }
+
+/* TWO COLUMN LAYOUT */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two-col-wide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+
+/* CARD */
+.card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--gray-100); box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--gray-100);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--gray-700); }
+.card-body { padding: 16px 18px; }
+
+/* DELIVERY TABLE */
+.delivery-table { width: 100%; border-collapse: collapse; }
+.delivery-table th {
+  font-size: 10px; font-weight: 600; color: var(--gray-400);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 8px 12px; text-align: left;
+  background: var(--gray-50); border-bottom: 1px solid var(--gray-100);
+}
+.delivery-table td {
+  padding: 11px 12px; font-size: 13px; color: var(--gray-700);
+  border-bottom: 1px solid var(--gray-50);
+  vertical-align: middle;
+}
+.delivery-table tr:last-child td { border-bottom: none; }
+.delivery-table tr { cursor: pointer; transition: background 0.1s; }
+.delivery-table tr:hover td { background: var(--gray-50); }
+.rx-mono { font-family: var(--mono); font-size: 12px; color: var(--teal); }
+.patient-name { font-weight: 500; color: var(--gray-800); }
+
+/* STATUS BADGE */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px; white-space: nowrap;
+}
+.badge-transit { background: var(--blue-light); color: var(--blue); }
+.badge-delivered { background: var(--green-light); color: var(--green); }
+.badge-pending { background: var(--amber-light); color: var(--amber); }
+.badge-ready { background: var(--teal-light); color: var(--teal); }
+
+/* MAP AREA */
+.map-bg {
+  background: #E8EFF4; position: relative; overflow: hidden;
+  border-radius: var(--radius-sm); margin-bottom: 14px;
+  height: 200px;
+}
+.map-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(180,200,220,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180,200,220,0.4) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.map-road-h { position: absolute; height: 12px; left: 0; right: 0; background: white; border-top: 1px solid #C8D8E4; border-bottom: 1px solid #C8D8E4; }
+.map-road-v { position: absolute; width: 12px; top: 0; bottom: 0; background: white; border-left: 1px solid #C8D8E4; border-right: 1px solid #C8D8E4; }
+.map-pin { position: absolute; bottom: 36px; left: 55%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.pin-dot { width: 26px; height: 26px; background: var(--red); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2.5px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.pin-label { background: white; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 600; color: var(--gray-700); box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-top: 5px; white-space: nowrap; }
+.driver-dot {
+  position: absolute; width: 34px; height: 34px;
+  background: var(--teal); border-radius: 50%;
+  border: 2.5px solid white; box-shadow: 0 2px 10px rgba(11,123,107,0.4);
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+  left: 18%; top: 18%;
+  transition: left 2.5s ease-in-out, top 2.5s ease-in-out;
+}
+.driver-pulse { position: absolute; inset: -7px; background: rgba(11,123,107,0.15); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:0} }
+
+/* SCAN PANEL */
+.scan-zone {
+  border: 2px dashed var(--gray-200); border-radius: var(--radius);
+  padding: 28px 20px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--gray-50); margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.scan-zone:hover { border-color: var(--teal); background: var(--teal-light); }
+.scan-zone.scanning { border-color: var(--teal); border-style: solid; background: var(--teal-light); }
+.scan-laser {
+  position: absolute; left: 20px; right: 20px; height: 2px;
+  background: var(--teal); opacity: 0; top: 50%;
+}
+.scan-laser.active { opacity: 1; animation: laserScan 1.2s ease-in-out 3; }
+@keyframes laserScan { 0%{top:30%}50%{top:70%}100%{top:30%} }
+.scan-icon-big { font-size: 40px; display: block; margin-bottom: 10px; }
+.scan-title { font-size: 15px; font-weight: 600; color: var(--gray-700); margin-bottom: 4px; }
+.scan-sub { font-size: 12px; color: var(--gray-400); }
+
+/* RESULT CARD */
+.result-card {
+  background: var(--teal-light); border: 1.5px solid var(--teal);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+  display: none;
+}
+.result-card.show { display: block; }
+.result-rx { font-family: var(--mono); font-size: 12px; color: var(--teal); margin-bottom: 4px; }
+.result-name { font-size: 16px; font-weight: 600; color: var(--teal-dark); }
+.result-addr { font-size: 12px; color: var(--teal); opacity: 0.7; margin-top: 2px; }
+
+/* METHOD TOGGLE */
+.method-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+.method-btn { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--gray-200); background: white; font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--gray-600); cursor: pointer; transition: all 0.15s; text-align: center; }
+.method-btn.active { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+
+/* TOAST */
+.toast {
+  position: absolute; bottom: 24px; right: 24px;
+  background: var(--gray-800); color: white;
+  border-radius: 12px; padding: 12px 18px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(16px); opacity: 0;
+  transition: transform 0.3s, opacity 0.3s;
+  z-index: 200; pointer-events: none;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* DETAIL PANEL */
+.detail-panel {
+  display: none; flex-direction: column;
+  width: 340px; flex-shrink: 0;
+  background: white; border-left: 1px solid var(--gray-100);
+  overflow: hidden;
+}
+.detail-panel.open { display: flex; }
+.detail-header { padding: 16px 18px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+.detail-title { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+.close-btn { background: var(--gray-100); border: none; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 14px; color: var(--gray-500); display: flex; align-items: center; justify-content: center; }
+.detail-scroll { flex: 1; overflow-y: auto; padding: 16px 18px; }
+.detail-scroll::-webkit-scrollbar { display: none; }
+.info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--gray-50); font-size: 13px; }
+.info-row:last-child { border: none; }
+.info-key { color: var(--gray-500); }
+.info-val { font-weight: 500; color: var(--gray-800); text-align: right; max-width: 55%; }
+
+/* PATIENT SPLIT VIEW */
+.patient-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; overflow: hidden; }
+.patient-left { overflow-y: auto; padding: 20px; border-right: 1px solid var(--gray-100); }
+.patient-left::-webkit-scrollbar { display: none; }
+.patient-right { overflow-y: auto; padding: 20px; background: var(--gray-50); }
+.patient-right::-webkit-scrollbar { display: none; }
+
+/* PROGRESS TRACK */
+.progress-track { display: flex; align-items: center; margin-bottom: 18px; }
+.prog-step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+.prog-step:not(:last-child)::after { content:''; position:absolute; top:14px; left:50%; right:-50%; height:2px; background:var(--gray-200); z-index:0; }
+.prog-step.done:not(:last-child)::after { background: var(--teal); }
+.prog-dot { width:28px;height:28px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gray-400);position:relative;z-index:1;margin-bottom:5px;transition:background 0.3s; }
+.prog-step.done .prog-dot { background:var(--teal);color:white; }
+.prog-step.active .prog-dot { background:var(--blue);color:white;box-shadow:0 0 0 4px var(--blue-light); }
+.prog-label { font-size:10px;color:var(--gray-400);font-weight:500; }
+.prog-step.done .prog-label,.prog-step.active .prog-label { color:var(--gray-600); }
+
+/* CONFIRM BANNER */
+.confirm-banner {
+  background: linear-gradient(135deg, var(--green), #065F46);
+  border-radius: var(--radius); padding: 20px; text-align: center;
+  margin-bottom: 14px; display: none;
+}
+.confirm-banner.show { display: block; }
+.confirm-banner .ci { font-size: 36px; display: block; margin-bottom: 8px; }
+.confirm-banner .ct { font-size: 17px; font-weight: 600; color: white; margin-bottom: 4px; }
+.confirm-banner .cs { font-size: 12px; color: rgba(255,255,255,0.75); }
+
+/* ANIMATE */
+@keyframes fadeUp { from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1} }
+.fade-up { animation: fadeUp 0.35s ease forwards; }
+
+.chip { display:inline-flex;align-items:center;gap:4px;background:var(--teal-light);color:var(--teal);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500; }
+.divider { height:1px;background:var(--gray-100);margin:10px 0; }
+.section-label { font-size:11px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;display:block; }
+</style>
+</head>
+<body>
+<div class="ipad-wrap">
+<div class="ipad">
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span style="font-weight:600;color:rgba(255,255,255,0.5)">TrackMyPharma</span>
+  <div class="status-icons">
+    <span>Mon Apr 13</span>
+    <span>9:41 AM</span>
+    <span>▶ ☰ 🔋</span>
+  </div>
+</div>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">Track<span>My</span>Pharma</div>
+      <div class="logo-sub">Pharmacy dashboard</div>
+    </div>
+    <div class="sidebar-pharmacy">
+      <div class="pharmacy-avatar">💊</div>
+      <div>
+        <div class="pharmacy-name">Brathwaite's Pharmacy</div>
+        <div class="pharmacy-location">St. James, Winnipeg MB</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Deliveries</div>
+      <div class="nav-item active" onclick="switchPane('pane-dispatch')">
+        <span class="nav-item-icon">▦</span> Scan &amp; dispatch
+      </div>
+      <div class="nav-item" onclick="switchPane('pane-overview')">
+        <span class="nav-item-icon">📋</span> Today's deliveries
+        <span class="nav-badge">4</span>
+      </div>
+      <div class="nav-item" onclick="switchPane('pane-patient')">
+        <span class="nav-item-icon">📱</span> Patient view
+      </div>
+      <div class="nav-section-label" style="margin-top:8px">Pharmacy</div>
+      <div class="nav-item" onclick="switchPane('pane-analytics')">
+        <span class="nav-item-icon">📊</span> Analytics
+      </div>
+      <div class="nav-item">
+        <span class="nav-item-icon">⚙️</span> Settings
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="staff-row">
+        <div class="staff-avatar">SB</div>
+        <div>
+          <div class="staff-name">Sarah B.</div>
+          <div class="staff-role">Pharmacy technician</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ===== PANE: DISPATCH ===== -->
+    <div class="content-pane active" id="pane-dispatch">
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Scan &amp; dispatch</div>
+          <div class="top-bar-sub">Scan the prescription bag barcode to create a delivery</div>
+        </div>
+        <div class="top-bar-actions">
+          <button class="btn btn-ghost btn-sm" onclick="switchPane('pane-overview')">View all deliveries →</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:18px;align-items:start">
+
+          <!-- LEFT: SCAN -->
+          <div>
+            <span class="section-label">Step 1 — Scan bag</span>
+            <div class="scan-zone" id="ipad-scan-box" onclick="iPadScan()">
+              <div class="scan-laser" id="ipad-scan-laser"></div>
+              <span class="scan-icon-big">▦</span>
+              <div class="scan-title" id="ipad-scan-title">Tap to scan prescription bag</div>
+              <div class="scan-sub" id="ipad-scan-sub">Reads Code 128 barcodes on all Kroll-printed labels</div>
+            </div>
+
+            <div class="result-card" id="ipad-result">
+              <div class="result-rx">Rx #MB-2847-91 · scanned ✓</div>
+              <div class="result-name">Margaret Kowalski</div>
+              <div class="result-addr">47 Inkster Blvd, Winnipeg MB R3J 1Y2</div>
+            </div>
+
+            <div id="ipad-step2" style="display:none">
+              <span class="section-label">Step 2 — Assign delivery method</span>
+              <div class="method-toggle">
+                <div class="method-btn active" id="ipad-btn-driver" onclick="selectIPadMethod('driver')">🚗 Own driver</div>
+                <div class="method-btn" id="ipad-btn-courier" onclick="selectIPadMethod('courier')">📦 Courier</div>
+              </div>
+              <div id="ipad-courier-field" style="display:none;margin-bottom:12px">
+                <input type="text" value="1Z9R89W30320511015" placeholder="Courier tracking number"
+                  style="width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--gray-700);outline:none;background:var(--gray-50)">
+              </div>
+              <button class="btn btn-teal" style="width:100%" onclick="iPadDispatch()">Dispatch delivery →</button>
+            </div>
+          </div>
+
+          <!-- RIGHT: QUEUE -->
+          <div>
+            <span class="section-label">Ready to dispatch</span>
+            <div class="card" style="margin-bottom:14px">
+              <table class="delivery-table">
+                <thead>
+                  <tr>
+                    <th>Rx #</th><th>Patient</th><th>Items</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr onclick="iPadSelectDelivery(this)">
+                    <td><span class="rx-mono">MB-2852-14</span></td>
+                    <td><span class="patient-name">David Osei</span></td>
+                    <td>2 meds</td>
+                    <td><span class="badge badge-ready">Ready</span></td>
+                  </tr>
+                  <tr onclick="iPadSelectDelivery(this)">
+                    <td><span class="rx-mono">MB-2849-88</span></td>
+                    <td><span class="patient-name">Yuki Tanaka</span></td>
+                    <td>1 med</td>
+                    <td><span class="badge badge-ready">Ready</span></td>
+                  </tr>
+                  <tr onclick="iPadSelectDelivery(this)" style="opacity:0.4">
+                    <td><span class="rx-mono">MB-2847-91</span></td>
+                    <td><span class="patient-name">Margaret Kowalski</span></td>
+                    <td>3 meds</td>
+                    <td><span class="badge badge-transit">Dispatched</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="ipad-dispatch-success" style="display:none" class="fade-up">
+              <div style="background:var(--green-light);border:1.5px solid var(--green);border-radius:12px;padding:16px 18px">
+                <div style="font-size:14px;font-weight:600;color:var(--green);margin-bottom:4px">✓ Margaret's delivery dispatched</div>
+                <div style="font-size:12px;color:#065F46">Patient notified · Live tracking active · ETA 18 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANE: OVERVIEW ===== -->
+    <div class="content-pane" id="pane-overview" style="flex-direction:row">
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div class="top-bar">
+          <div>
+            <div class="top-bar-title">Today's deliveries</div>
+            <div class="top-bar-sub">Monday, April 13 · Winnipeg</div>
+          </div>
+          <button class="btn btn-teal btn-sm" onclick="switchPane('pane-dispatch')">+ New delivery</button>
+        </div>
+        <div class="scroll">
+          <div class="metrics">
+            <div class="metric-card">
+              <div class="metric-label">Total</div>
+              <div class="metric-value">4</div>
+              <div class="metric-delta">↑ 1 vs yesterday</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">In transit</div>
+              <div class="metric-value" style="color:var(--blue)">2</div>
+              <div class="metric-delta" style="color:var(--gray-400)">Live tracking on</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Delivered</div>
+              <div class="metric-value" style="color:var(--green)">2</div>
+              <div class="metric-delta">100% confirmed</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Avg ETA</div>
+              <div class="metric-value">21<span style="font-size:16px;color:var(--gray-400)">m</span></div>
+              <div class="metric-delta">↓ 3min vs last week</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">All deliveries</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-ghost btn-sm">All</button>
+                <button class="btn btn-ghost btn-sm" style="color:var(--blue)">Active</button>
+                <button class="btn btn-ghost btn-sm" style="color:var(--green)">Done</button>
+              </div>
+            </div>
+            <table class="delivery-table">
+              <thead>
+                <tr><th>Rx #</th><th>Patient</th><th>Address</th><th>Method</th><th>ETA</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr onclick="openDetail('Margaret Kowalski','MB-2847-91','47 Inkster Blvd','Own driver','18 min','transit')">
+                  <td><span class="rx-mono">MB-2847-91</span></td>
+                  <td><span class="patient-name">Margaret Kowalski</span></td>
+                  <td>47 Inkster Blvd</td>
+                  <td>🚗 Driver</td>
+                  <td>~18 min</td>
+                  <td><span class="badge badge-transit">In transit</span></td>
+                </tr>
+                <tr onclick="openDetail('David Osei','MB-2831-44','922 Main St','Own driver','6 min','transit')">
+                  <td><span class="rx-mono">MB-2831-44</span></td>
+                  <td><span class="patient-name">David Osei</span></td>
+                  <td>922 Main St</td>
+                  <td>🚗 Driver</td>
+                  <td>~6 min</td>
+                  <td><span class="badge badge-transit">In transit</span></td>
+                </tr>
+                <tr onclick="openDetail('Yuki Tanaka','MB-2819-07','330 Portage Ave','UPS Canada','—','delivered')">
+                  <td><span class="rx-mono">MB-2819-07</span></td>
+                  <td><span class="patient-name">Yuki Tanaka</span></td>
+                  <td>330 Portage Ave</td>
+                  <td>📦 UPS</td>
+                  <td>—</td>
+                  <td><span class="badge badge-delivered">Delivered</span></td>
+                </tr>
+                <tr onclick="openDetail('François Leblanc','MB-2801-33','88 Henderson Hwy','Own driver','—','delivered')">
+                  <td><span class="rx-mono">MB-2801-33</span></td>
+                  <td><span class="patient-name">François Leblanc</span></td>
+                  <td>88 Henderson Hwy</td>
+                  <td>🚗 Driver</td>
+                  <td>—</td>
+                  <td><span class="badge badge-delivered">Delivered</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- DETAIL PANEL -->
+      <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+          <div class="detail-title" id="detail-name">—</div>
+          <button class="close-btn" onclick="closeDetail()">✕</button>
+        </div>
+        <div class="detail-scroll">
+          <div class="map-bg" id="detail-map">
+            <div class="map-grid"></div>
+            <div class="map-road-h" style="top:28%"></div>
+            <div class="map-road-h" style="top:58%"></div>
+            <div class="map-road-h" style="top:78%"></div>
+            <div class="map-road-v" style="left:22%"></div>
+            <div class="map-road-v" style="left:52%"></div>
+            <div class="map-road-v" style="left:74%"></div>
+            <div class="map-pin" id="detail-pin">
+              <div class="pin-dot"></div>
+              <div class="pin-label" id="detail-pin-label">Patient</div>
+            </div>
+            <div class="driver-dot" id="detail-driver">
+              <div class="driver-pulse"></div>🚗
+            </div>
+          </div>
+          <div id="detail-confirm-banner" class="confirm-banner">
+            <span class="ci">✅</span>
+            <div class="ct">Delivered</div>
+            <div class="cs">Photo proof on file · Bag scanned at door</div>
+          </div>
+          <div class="info-row"><span class="info-key">Rx number</span><span class="info-val" id="detail-rx" style="font-family:var(--mono);font-size:12px">—</span></div>
+          <div class="info-row"><span class="info-key">Address</span><span class="info-val" id="detail-addr">—</span></div>
+          <div class="info-row"><span class="info-key">Method</span><span class="info-val" id="detail-method">—</span></div>
+          <div class="info-row"><span class="info-key">ETA</span><span class="info-val" id="detail-eta">—</span></div>
+          <div class="info-row"><span class="info-key">Status</span><span class="info-val" id="detail-status">—</span></div>
+          <div class="divider"></div>
+          <div id="detail-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+            <button class="btn btn-ghost" style="width:100%" onclick="closeDetail()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANE: PATIENT VIEW ===== -->
+    <div class="content-pane" id="pane-patient">
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Patient view — Margaret Kowalski</div>
+          <div class="top-bar-sub">This is exactly what your patient sees on their phone</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="simulateIPadDelivery()">Simulate arrival →</button>
+      </div>
+      <div class="patient-split">
+        <!-- LEFT: MAP + TRACK -->
+        <div class="patient-left">
+          <div class="progress-track">
+            <div class="prog-step done"><div class="prog-dot">✓</div><div class="prog-label">Prepared</div></div>
+            <div class="prog-step done"><div class="prog-dot">✓</div><div class="prog-label">Dispatched</div></div>
+            <div class="prog-step active" id="ipad-prog-3"><div class="prog-dot">3</div><div class="prog-label">On the way</div></div>
+            <div class="prog-step" id="ipad-prog-4"><div class="prog-dot">4</div><div class="prog-label">Delivered</div></div>
+          </div>
+
+          <div class="map-bg" style="height:220px;margin-bottom:14px">
+            <div class="map-grid"></div>
+            <div class="map-road-h" style="top:30%"></div>
+            <div class="map-road-h" style="top:62%"></div>
+            <div class="map-road-h" style="top:80%"></div>
+            <div class="map-road-v" style="left:24%"></div>
+            <div class="map-road-v" style="left:54%"></div>
+            <div class="map-road-v" style="left:76%"></div>
+            <div class="map-pin">
+              <div class="pin-dot"></div>
+              <div class="pin-label">47 Inkster Blvd</div>
+            </div>
+            <div class="driver-dot" id="patient-driver" style="left:15%;top:18%">
+              <div class="driver-pulse"></div>🚗
+            </div>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--gray-100);padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:10px;color:var(--gray-400);font-weight:600">ESTIMATED ARRIVAL</div>
+                <div style="font-size:18px;font-weight:600;color:var(--gray-800)" id="patient-eta-count">18 <span style="font-size:12px;color:var(--gray-400);font-weight:400">min</span></div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:10px;color:var(--gray-400);font-weight:600">DRIVER</div>
+                <div style="font-size:13px;font-weight:600;color:var(--gray-700)">James T.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="patient-confirm-banner" style="display:none" class="fade-up">
+            <div style="background:linear-gradient(135deg,var(--green),#065F46);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px">
+              <div style="font-size:32px;margin-bottom:8px">✅</div>
+              <div style="font-size:16px;font-weight:600;color:white;margin-bottom:4px">Delivered!</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.75)">Your prescription arrived safely at 9:58 AM</div>
+            </div>
+            <div style="background:var(--amber-light);border-radius:10px;padding:12px 14px;border:1px solid rgba(217,119,6,0.2)">
+              <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:3px">🔔 Refill reminder set</div>
+              <div style="font-size:11px;color:#92400E">We'll remind you in 25 days to reorder Metformin.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Delivery details</span></div>
+            <div class="card-body">
+              <div class="info-row"><span class="info-key">Pharmacy</span><span class="info-val">Brathwaite's</span></div>
+              <div class="info-row"><span class="info-key">Rx number</span><span class="info-val" style="font-family:var(--mono);font-size:12px">MB-2847-91</span></div>
+              <div class="info-row" style="border:none"><span class="info-key">Delivering to</span><span class="info-val">47 Inkster Blvd</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: MEDS -->
+        <div class="patient-right">
+          <span class="section-label">What's in this delivery</span>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-body" style="padding:0">
+              <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--gray-50)">
+                <div style="width:36px;height:36px;background:var(--teal-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">💊</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--gray-800)">Metformin 500mg</div><div style="font-size:11px;color:var(--gray-500)">90 tablets · 3-month supply</div></div>
+                <span class="chip">Refill</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--gray-50)">
+                <div style="width:36px;height:36px;background:var(--blue-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">💊</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--gray-800)">Lisinopril 10mg</div><div style="font-size:11px;color:var(--gray-500)">30 tablets · 1-month supply</div></div>
+                <span class="chip">Refill</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+                <div style="width:36px;height:36px;background:var(--amber-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">💊</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--gray-800)">Atorvastatin 20mg</div><div style="font-size:11px;color:var(--gray-500)">30 tablets · 1-month supply</div></div>
+                <span class="chip" style="background:var(--amber-light);color:var(--amber)">New</span>
+              </div>
+            </div>
+          </div>
+
+          <span class="section-label">Past deliveries</span>
+          <div class="card">
+            <div class="card-body" style="padding:0">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--gray-50)">
+                <div><div style="font-size:13px;font-weight:500;color:var(--gray-800)">March 13 delivery</div><div style="font-size:11px;color:var(--gray-400)">Brathwaite's Pharmacy · 2 items</div></div>
+                <span class="badge badge-delivered">Delivered</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+                <div><div style="font-size:13px;font-weight:500;color:var(--gray-800)">February 11 delivery</div><div style="font-size:11px;color:var(--gray-400)">Brathwaite's Pharmacy · 3 items</div></div>
+                <span class="badge badge-delivered">Delivered</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANE: ANALYTICS ===== -->
+    <div class="content-pane" id="pane-analytics">
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Analytics</div>
+          <div class="top-bar-sub">Last 30 days · Brathwaite's Pharmacy</div>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+          <div class="metric-card"><div class="metric-label">Total deliveries</div><div class="metric-value">84</div><div class="metric-delta">↑ 12% vs last month</div></div>
+          <div class="metric-card"><div class="metric-label">On-time rate</div><div class="metric-value">96<span style="font-size:16px;color:var(--gray-400)">%</span></div><div class="metric-delta">↑ 4% vs last month</div></div>
+          <div class="metric-card"><div class="metric-label">App adoption</div><div class="metric-value">71<span style="font-size:16px;color:var(--gray-400)">%</span></div><div class="metric-delta">of patients tracking</div></div>
+          <div class="metric-card"><div class="metric-label">Missed deliveries</div><div class="metric-value" style="color:var(--green)">2</div><div class="metric-delta">↓ 3 vs last month</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Delivery method breakdown</span></div>
+            <div class="card-body">
+              <div style="margin-bottom:14px">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-600)">Own driver</span><span style="font-weight:600">61 deliveries (73%)</span></div>
+                <div style="height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden"><div style="width:73%;height:100%;background:var(--teal);border-radius:4px"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-600)">Courier (UPS/Canada Post)</span><span style="font-weight:600">23 deliveries (27%)</span></div>
+                <div style="height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden"><div style="width:27%;height:100%;background:var(--blue);border-radius:4px"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Patient app engagement</span></div>
+            <div class="card-body">
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-600)">Opened notification</span><span style="font-weight:600">78%</span></div>
+                <div style="height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden"><div style="width:78%;height:100%;background:var(--teal);border-radius:4px"></div></div>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-600)">Viewed live tracking</span><span style="font-weight:600">64%</span></div>
+                <div style="height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden"><div style="width:64%;height:100%;background:var(--blue);border-radius:4px"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--gray-600)">Viewed confirmation</span><span style="font-weight:600">91%</span></div>
+                <div style="height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden"><div style="width:91%;height:100%;background:var(--green);border-radius:4px"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app-body -->
+
+<!-- TOAST -->
+<div class="toast" id="ipad-toast">
+  <span id="ipad-toast-icon">✓</span>
+  <span id="ipad-toast-msg">Done</span>
+</div>
+
+</div><!-- /ipad -->
+</div><!-- /ipad-wrap -->
+
+<script>
+
+
+let selectedIPadMethod = 'driver';
+function switchPane(id) {
+  document.querySelectorAll('.content-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const map = { 'pane-dispatch':'scan', 'pane-overview':'deliveries', 'pane-patient':'patient', 'pane-analytics':'analytics' };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(map[id])) n.classList.add('active');
+  });
+  closeDetail();
+}
+
+function showToast(msg, icon='✓') {
+  const t = document.getElementById('ipad-toast');
+  document.getElementById('ipad-toast-msg').textContent = msg;
+  document.getElementById('ipad-toast-icon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function iPadScan() {
+  const box = document.getElementById('ipad-scan-box');
+  const laser = document.getElementById('ipad-scan-laser');
+  const title = document.getElementById('ipad-scan-title');
+  const sub = document.getElementById('ipad-scan-sub');
+  if (box.classList.contains('scanning')) return;
+  box.classList.add('scanning');
+  laser.classList.add('active');
+  title.textContent = 'Scanning…';
+  sub.textContent = 'Reading barcode';
+  setTimeout(() => {
+    laser.classList.remove('active');
+    box.classList.remove('scanning');
+    title.textContent = 'Rx #MB-2847-91 scanned ✓';
+    sub.textContent = 'Tap to scan another bag';
+    document.getElementById('ipad-result').classList.add('show');
+    document.getElementById('ipad-step2').style.display = 'block';
+    showToast('Rx #MB-2847-91 scanned', '▦');
+  }, 3600);
+}
+
+function selectIPadMethod(method) {
+  selectedIPadMethod = method;
+  document.getElementById('ipad-btn-driver').className = method === 'driver' ? 'method-btn active' : 'method-btn';
+  document.getElementById('ipad-btn-courier').className = method === 'courier' ? 'method-btn active' : 'method-btn';
+  document.getElementById('ipad-courier-field').style.display = method === 'courier' ? 'block' : 'none';
+}
+
+function iPadDispatch() {
+  document.getElementById('ipad-dispatch-success').style.display = 'block';
+  showToast('Margaret notified · tracking live', '📱');
+}
+
+function openDetail(name, rx, addr, method, eta, status) {
+  document.getElementById('detail-name').textContent = name;
+  document.getElementById('detail-rx').textContent = rx;
+  document.getElementById('detail-addr').textContent = addr;
+  document.getElementById('detail-method').textContent = method;
+  document.getElementById('detail-eta').textContent = eta === '—' ? 'Delivered' : eta;
+  document.getElementById('detail-pin-label').textContent = addr.split(',')[0];
+
+  const statusEl = document.getElementById('detail-status');
+  if (status === 'transit') {
+    statusEl.innerHTML = '<span class="badge badge-transit">In transit</span>';
+    document.getElementById('detail-map').style.display = 'block';
+    document.getElementById('detail-driver').style.display = 'flex';
+    document.getElementById('detail-confirm-banner').classList.remove('show');
+  } else {
+    statusEl.innerHTML = '<span class="badge badge-delivered">Delivered</span>';
+    document.getElementById('detail-map').style.display = 'none';
+    document.getElementById('detail-driver').style.display = 'none';
+    document.getElementById('detail-confirm-banner').classList.add('show');
+  }
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function simulateIPadDelivery() {
+  const driver = document.getElementById('patient-driver');
+  const eta = document.getElementById('patient-eta-count');
+  driver.style.transition = 'left 2s ease-in-out, top 2s ease-in-out';
+  driver.style.left = '36%'; driver.style.top = '42%';
+  let count = 18;
+  const t = setInterval(() => {
+    count -= 3;
+    eta.innerHTML = Math.max(0,count) + ' <span style="font-size:12px;color:var(--gray-400);font-weight:400">min</span>';
+    if (count <= 9) { driver.style.left = '47%'; driver.style.top = '56%'; }
+    if (count <= 0) {
+      clearInterval(t);
+      const p3 = document.getElementById('ipad-prog-3');
+      const p4 = document.getElementById('ipad-prog-4');
+      p3.className = 'prog-step done';
+      p3.querySelector('.prog-dot').textContent = '✓';
+      p4.className = 'prog-step done';
+      p4.querySelector('.prog-dot').textContent = '✓';
+      document.getElementById('patient-confirm-banner').style.display = 'block';
+      showToast('Delivered · Photo proof captured', '✅');
+    }
+  }, 600);
+}
+</script>
+</body>
+</html>
